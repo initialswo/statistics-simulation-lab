@@ -1,5 +1,6 @@
 import random
 import math
+from scipy.stats import t
 from pathlib import Path
 
 import matplotlib.pyplot as plt
@@ -12,14 +13,18 @@ FIGURES_DIR.mkdir(exist_ok=True)
 def generate_population(population_size):
     return [random.randint(1, 100) for _ in range(population_size)]
 
+
 def calculate_population_mean(population):
     return sum(population) / len(population)
+
 
 def take_sample(population, sample_size):
     return random.sample(population, k=sample_size)
 
+
 def calculate_sample_mean(sample):
     return sum(sample) / len(sample)
+
 
 def calculate_sample_standard_deviation(sample):
     mean = calculate_sample_mean(sample)
@@ -34,15 +39,26 @@ def calculate_sample_standard_deviation(sample):
 
     return sample_standard_deviation
 
-def calculate_confidence_interval(sample):
+
+def calculate_confidence_interval(sample, confidence_level):
     sample_mean = calculate_sample_mean(sample)
     sample_standard_deviation = calculate_sample_standard_deviation(sample)
+
     standard_error = sample_standard_deviation / math.sqrt(len(sample))
-    margin_error = 1.96 * standard_error
+
+    degrees_of_freedom = len(sample) - 1
+    critical_value = t.ppf(
+        (1 + confidence_level) / 2,
+        df=degrees_of_freedom
+    )
+
+    margin_error = critical_value * standard_error
+
     lower_bound = sample_mean - margin_error
     upper_bound = sample_mean + margin_error
 
     return (lower_bound, upper_bound)
+
 
 def contains_population_mean(confidence_interval, population_mean):
     lower_bound, upper_bound = confidence_interval
@@ -52,14 +68,15 @@ def contains_population_mean(confidence_interval, population_mean):
     else:
         return False
 
-def run_confidence_interval_simulation(population, sample_size, number_of_samples):
+
+def run_confidence_interval_simulation(population, sample_size, number_of_samples, confidence_level):
     population_mean = calculate_population_mean(population)
     intervals_containing_mean_count = 0
     interval_results = []
 
     for _ in range(number_of_samples):
         sample = take_sample(population, sample_size)
-        confidence_interval = calculate_confidence_interval(sample)
+        confidence_interval = calculate_confidence_interval(sample, confidence_level)
         contains_mean = contains_population_mean(confidence_interval, population_mean)
 
         if contains_mean == True:
@@ -71,6 +88,7 @@ def run_confidence_interval_simulation(population, sample_size, number_of_sample
     capture_rate = intervals_containing_mean_count / number_of_samples
     
     return capture_rate, intervals_containing_mean_count, interval_results, population_mean
+
 
 def plot_confidence_intervals(interval_results, population_mean):
     fig, ax = plt.subplots(figsize=(8, 5))
@@ -106,7 +124,9 @@ def plot_confidence_intervals(interval_results, population_mean):
         linewidth=2
     )
 
-    ax.set_title("Confidence Interval Simulation Results")
+    ax.set_title(
+        f"{len(interval_results)} Simulated Confidence Intervals"
+    )
     ax.set_xlabel("Confidence Interval Bounds")
     ax.set_ylabel("Confidence Intervals")
 
@@ -124,19 +144,23 @@ def plot_confidence_intervals(interval_results, population_mean):
     )
     plt.tight_layout()
 
-    plt.savefig(
+    fig.savefig(
         FIGURES_DIR / "confidence_interval_simulation_results.png",
         dpi=300,
         bbox_inches="tight"
     )
 
     plt.show()
-    plt.close()
+    plt.close(fig)
+
 
 def main():
+    random.seed(42)
+
     POPULATION_SIZE = 10000
     SAMPLE_SIZE = 30
-    NUMBER_OF_SAMPLES = 100
+    NUMBER_OF_SAMPLES = 5000
+    NUMBER_OF_PLOTTED_INTERVALS = 100
     CONFIDENCE_LEVEL = 0.95
 
     population = generate_population(POPULATION_SIZE)
@@ -144,7 +168,8 @@ def main():
     capture_rate, intervals_containing_mean_count, interval_results, population_mean = run_confidence_interval_simulation(
         population,
         SAMPLE_SIZE,
-        NUMBER_OF_SAMPLES
+        NUMBER_OF_SAMPLES,
+        CONFIDENCE_LEVEL
     )
 
     capture_rate_percent = capture_rate * 100
@@ -155,7 +180,10 @@ def main():
     print(f"Intervals containing population mean: {intervals_containing_mean_count}")
     print(f"Capture rate: {capture_rate_percent:.2f}%")
 
-    plot_confidence_intervals(interval_results, population_mean)
+    plot_confidence_intervals(
+        interval_results[:NUMBER_OF_PLOTTED_INTERVALS],
+        population_mean
+    )
 
 
 if __name__ == "__main__":

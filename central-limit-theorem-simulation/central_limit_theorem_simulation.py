@@ -67,22 +67,23 @@ def validate_sample_means(
         "Negative sample means"
     )
 
-    assert np.all(np.isfinite(sample_means)), (
-        "Sample means values not finite"
+
+    mean_tolerance = (
+        5 * theoretical_standard_error / math.sqrt(repetitions)
     )
 
     assert np.isclose(
         empirical_mean,
         expected_mean,
         rtol=0,
-        atol=0.03
+        atol=mean_tolerance
     ), "Empirical mean is not within expected range"
 
     assert np.isclose(
         empirical_standard_deviation,
         theoretical_standard_error,
-        rtol=0,
-        atol=0.02
+        rtol=0.05,
+        atol=0
     ), "Empirical standard deviation is not within expected range"
 
 
@@ -175,14 +176,16 @@ def plot_sample_size_comparison(results, population_mean):
             bins=50,
             density=True,
             edgecolor="black",
-            color="skyblue"
+            color="skyblue",
+            label="Simulated Sample Means"
         )
 
         ax.axvline(
             x=population_mean,
             color="red",
             linestyle="--",
-            linewidth=2
+            linewidth=2,
+            label="Population Mean (2.0)"
         )
 
         ax.set_title(f"Sample Size n = {sample_size}")
@@ -190,8 +193,21 @@ def plot_sample_size_comparison(results, population_mean):
         ax.set_ylabel("Density")
         ax.set_xlim(0, 8)
 
+
     fig.suptitle("Central Limit Theorem Simulation Results")
-    fig.tight_layout()
+
+    handles, labels = axes.flat[0].get_legend_handles_labels()
+
+    fig.legend(
+        handles,
+        labels,
+        loc="lower center",
+        bbox_to_anchor=(0.5, 0.01),
+        ncol=2
+    )
+
+    fig.tight_layout(rect=(0, 0.08, 1, 0.95))
+
 
     fig.savefig(
         FIGURES_DIR / "central_limit_theorem_simulation_results.png",
@@ -222,21 +238,24 @@ def plot_standardized_comparison(standardized_results):
             bins=50,
             density=True,
             edgecolor="black",
-            color="skyblue"
+            color="skyblue",
+            label="Standardized Sample Means"
         )
 
         ax.axvline(
             x=0,
             color="red",
             linestyle="--",
-            linewidth=2
+            linewidth=2,
+            label="Zero Reference (0)"
         )
 
         ax.plot(
             standard_normal_density_x,
             standard_normal_density_y,
             color="purple",
-            linewidth=2
+            linewidth=2,
+            label="Standard Normal Density"
         )
 
         ax.set_title(f"Sample Size n = {sample_size}")
@@ -248,7 +267,17 @@ def plot_standardized_comparison(standardized_results):
         "Central Limit Theorem Simulation Standardized Results"
     )
 
-    fig.tight_layout()
+    handles, labels = axes.flat[0].get_legend_handles_labels()
+
+    fig.legend(
+        handles,
+        labels,
+        loc="lower center",
+        bbox_to_anchor=(0.5, 0.01),
+        ncol=3
+    )
+
+    fig.tight_layout(rect=(0, 0.08, 1, 0.95))
 
     fig.savefig(
         FIGURES_DIR

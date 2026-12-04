@@ -56,14 +56,39 @@ def plot_one_die_results(counts, output_filename):
     x_values = counts.keys()
     y_values = counts.values()
 
-    ax.bar(x_values, y_values, color="skyblue", edgecolor="black")
+    ax.bar(
+        x_values,
+        y_values,
+        color="skyblue",
+        edgecolor="black",
+        label="Simulated Count"
+    )
+
+    expected_count = sum(counts.values()) / 6
+
+    ax.axhline(
+        expected_count,
+        color="red",
+        linestyle="--",
+        label="Theoretical Expected Count"
+    )
+
+    ax.set_xticks(list(counts.keys()))
+    ax.legend(
+        loc="upper center",
+        bbox_to_anchor=(0.5, -0.20),
+        ncol=2
+    )
+
+    fig.subplots_adjust(bottom=0.25)
 
     ax.set_title("One Die Roll Frequencies")
     ax.set_xlabel("Die Face")
     ax.set_ylabel("Counts")
 
-    plt.savefig(FIGURES_DIR / output_filename, dpi=300, bbox_inches="tight")
+    fig.savefig(FIGURES_DIR / output_filename, dpi=300, bbox_inches="tight")
     plt.show()
+    plt.close(fig)
 
 
 def plot_two_dice_results(counts, output_filename):
@@ -72,17 +97,52 @@ def plot_two_dice_results(counts, output_filename):
     x_values = counts.keys()
     y_values = counts.values()
 
-    ax.bar(x_values, y_values, color="skyblue", edgecolor="black")
+    ax.bar(
+        x_values,
+        y_values,
+        color="skyblue",
+        edgecolor="black",
+        label="Simulated Count"
+    )
+
+    dice_sums = list(counts.keys())
+    number_of_rolls = sum(counts.values())
+
+    expected_counts = [
+        number_of_rolls * (6 - abs(dice_sum - 7)) / 36
+        for dice_sum in dice_sums
+    ]
+
+    ax.plot(
+        dice_sums,
+        expected_counts,
+        color="red",
+        linestyle="--",
+        marker="o",
+        label="Theoretical Expected Count"
+    )
+
+    ax.set_xticks(dice_sums)
+    ax.legend(
+        loc="upper center",
+        bbox_to_anchor=(0.5, -0.2),
+        ncol=2
+    )
+
+    fig.subplots_adjust(bottom=0.25)
 
     ax.set_title("Two Dice Sum Frequencies")
     ax.set_xlabel("Dice Sum")
     ax.set_ylabel("Counts")
 
-    plt.savefig(FIGURES_DIR / output_filename, dpi=300, bbox_inches="tight")
+    fig.savefig(FIGURES_DIR / output_filename, dpi=300, bbox_inches="tight")
     plt.show()
+    plt.close(fig)
 
 
 def main():
+    random.seed(42)
+
     sample_sizes = [10, 100, 1000, 10000]
     main_simulation_size = 10000
 

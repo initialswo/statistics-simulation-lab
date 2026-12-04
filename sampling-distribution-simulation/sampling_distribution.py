@@ -1,4 +1,5 @@
 import random
+import statistics
 from pathlib import Path
 
 import matplotlib.pyplot as plt
@@ -78,17 +79,24 @@ def compare_sample_sizes(sample_sizes, number_of_samples):
 
         sample_sizes_summaries.append(sample_size_summary)
 
+        sample_size_summary["std"] = statistics.stdev(means)
+        sample_size_summary["theoretical_se"] = (35 / (12 * sample_size)) ** 0.5
+
     for summary in sample_sizes_summaries:
         print(f"\nSample size: {summary['sample_size']}")
         print(f"Minimum sample mean: {summary['min']:.3f}")
         print(f"Maximum sample mean: {summary['max']:.3f}")
         print(f"Average sample mean: {summary['avg']:.3f}")
         print(f"Range of sample means: {summary['range']:.3f}")
+        print(f"Standard deviation of sample means: {summary['std']:.3f}")
+        print(f"Theoretical standard error: {summary['theoretical_se']:.3f}")
 
     return sample_sizes_summaries
 
 
 def main():
+    random.seed(42)
+
     sample_sizes = [2, 5, 10, 30, 100]
     number_of_samples = 1000
 

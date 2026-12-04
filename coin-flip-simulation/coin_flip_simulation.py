@@ -56,20 +56,24 @@ def find_max_streaks(sample_flips):
     return max_heads_streak, max_tails_streak
 
 
+
 def plot_running_proportions(proportions, output_filename):
     flip_numbers = range(1, len(proportions) + 1)
 
     fig, ax = plt.subplots()
-    ax.plot(flip_numbers, proportions)
-    ax.axhline(0.5)
+    ax.plot(flip_numbers, proportions, label="Running Proportion")
+    ax.axhline(0.5, color="red", linestyle="--", label="Theoretical P(Heads) = 0.5")
 
     ax.set_title(f"Running Proportion of Heads Over {len(proportions):,} Flips")
     ax.set_xlabel("Number of Flips")
     ax.set_ylabel("Proportion of Heads")
     ax.set_xlim(1, len(proportions))
+    ax.set_ylim(0.3, 0.7)
+    ax.legend()
 
-    plt.savefig(FIGURES_DIR / output_filename, dpi=300, bbox_inches="tight")
+    fig.savefig(FIGURES_DIR / output_filename, dpi=300, bbox_inches="tight")
     plt.show()
+    plt.close(fig)
 
 
 def plot_first_n_proportions(proportions, number_of_flips, output_filename):
@@ -77,19 +81,24 @@ def plot_first_n_proportions(proportions, number_of_flips, output_filename):
     first_n_flip_numbers = range(1, len(first_n_proportions) + 1)
 
     fig, ax = plt.subplots()
-    ax.plot(first_n_flip_numbers, first_n_proportions)
-    ax.axhline(0.5)
+    ax.plot(first_n_flip_numbers, first_n_proportions, label="Running Proportion")
+    ax.axhline(0.5, color="red", linestyle="--", label="Theoretical P(Heads) = 0.5")
 
     ax.set_title(f"Running Proportion of Heads: First {len(first_n_proportions):,} Flips")
     ax.set_xlabel("Number of Flips")
     ax.set_ylabel("Proportion of Heads")
     ax.set_xlim(1, len(first_n_proportions))
+    ax.legend()
 
-    plt.savefig(FIGURES_DIR / output_filename, dpi=300, bbox_inches="tight")
+    fig.savefig(FIGURES_DIR / output_filename, dpi=300, bbox_inches="tight")
     plt.show()
+    plt.close(fig)
+
 
 
 def main():
+    random.seed(42)
+
     sample_sizes = [10, 100, 1000, 10000]
     running_simulation_size = 10000
     results = []
